@@ -11,6 +11,13 @@ expression: invalid.html
 <span aria-foo="bar"></span>
 <div ARIA-LOREM="test"></div>
 <div ArIa-BlOoP="test"></div>
+<input type="text" aria-labeledby="name-label" />
+<input type="text" ARIA-DESCRIBEBY="hint" />
+<!-- two attributes are about as close, so the fix removes the attribute -->
+<td aria-cowspan="2"></td>
+<input type="text" aria-labelby="name-label" />
+<!-- the element already has the closest attribute, so the fix removes the attribute -->
+<input type="text" ARIA-LABELLEDBY="name-label" aria-labeledby="name-label" />
 
 ```
 
@@ -34,11 +41,16 @@ invalid.html:2:20 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━
     3 │ <div aria-lorem="foobar"></div>
     4 │ <div aria-bloop="blop"></div>
   
-  i Unsafe fix: Remove the invalid aria-* attribute.
-                    Check the list of all valid aria-* attributes.
+  i Did you mean aria-label?
   
-    2 │ <input·type="text"·aria-labell=""·/>
-      │                    ---------------  
+  i Unsafe fix: Rename the attribute to aria-label.
+  
+     1  1 │   <!-- should generate diagnostics -->
+     2    │ - <input·type="text"·aria-labell=""·/>
+        2 │ + <input·type="text"·aria-label=""·/>
+     3  3 │   <div aria-lorem="foobar"></div>
+     4  4 │   <div aria-bloop="blop"></div>
+  
 
 ```
 
@@ -139,7 +151,7 @@ invalid.html:6:6 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━�
   > 6 │ <div ARIA-LOREM="test"></div>
       │      ^^^^^^^^^^^^^^^^^
     7 │ <div ArIa-BlOoP="test"></div>
-    8 │ 
+    8 │ <input type="text" aria-labeledby="name-label" />
   
   i ARIA-LOREM is not a valid ARIA attribute.
   
@@ -148,7 +160,7 @@ invalid.html:6:6 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━�
   > 6 │ <div ARIA-LOREM="test"></div>
       │      ^^^^^^^^^^^^^^^^^
     7 │ <div ArIa-BlOoP="test"></div>
-    8 │ 
+    8 │ <input type="text" aria-labeledby="name-label" />
   
   i Unsafe fix: Remove the invalid aria-* attribute.
                     Check the list of all valid aria-* attributes.
@@ -167,7 +179,8 @@ invalid.html:7:6 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━�
     6 │ <div ARIA-LOREM="test"></div>
   > 7 │ <div ArIa-BlOoP="test"></div>
       │      ^^^^^^^^^^^^^^^^^
-    8 │ 
+    8 │ <input type="text" aria-labeledby="name-label" />
+    9 │ <input type="text" ARIA-DESCRIBEBY="hint" />
   
   i ArIa-BlOoP is not a valid ARIA attribute.
   
@@ -175,12 +188,168 @@ invalid.html:7:6 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━�
     6 │ <div ARIA-LOREM="test"></div>
   > 7 │ <div ArIa-BlOoP="test"></div>
       │      ^^^^^^^^^^^^^^^^^
-    8 │ 
+    8 │ <input type="text" aria-labeledby="name-label" />
+    9 │ <input type="text" ARIA-DESCRIBEBY="hint" />
   
   i Unsafe fix: Remove the invalid aria-* attribute.
                     Check the list of all valid aria-* attributes.
   
     7 │ <div·ArIa-BlOoP="test"></div>
       │      -----------------       
+
+```
+
+```
+invalid.html:8:20 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The element contains an invalid ARIA attribute.
+  
+     6 │ <div ARIA-LOREM="test"></div>
+     7 │ <div ArIa-BlOoP="test"></div>
+   > 8 │ <input type="text" aria-labeledby="name-label" />
+       │                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     9 │ <input type="text" ARIA-DESCRIBEBY="hint" />
+    10 │ <!-- two attributes are about as close, so the fix removes the attribute -->
+  
+  i aria-labeledby is not a valid ARIA attribute.
+  
+     6 │ <div ARIA-LOREM="test"></div>
+     7 │ <div ArIa-BlOoP="test"></div>
+   > 8 │ <input type="text" aria-labeledby="name-label" />
+       │                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+     9 │ <input type="text" ARIA-DESCRIBEBY="hint" />
+    10 │ <!-- two attributes are about as close, so the fix removes the attribute -->
+  
+  i Did you mean aria-labelledby?
+  
+  i Unsafe fix: Rename the attribute to aria-labelledby.
+  
+     6  6 │   <div ARIA-LOREM="test"></div>
+     7  7 │   <div ArIa-BlOoP="test"></div>
+     8    │ - <input·type="text"·aria-labeledby="name-label"·/>
+        8 │ + <input·type="text"·aria-labelledby="name-label"·/>
+     9  9 │   <input type="text" ARIA-DESCRIBEBY="hint" />
+    10 10 │   <!-- two attributes are about as close, so the fix removes the attribute -->
+  
+
+```
+
+```
+invalid.html:9:20 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The element contains an invalid ARIA attribute.
+  
+     7 │ <div ArIa-BlOoP="test"></div>
+     8 │ <input type="text" aria-labeledby="name-label" />
+   > 9 │ <input type="text" ARIA-DESCRIBEBY="hint" />
+       │                    ^^^^^^^^^^^^^^^^^^^^^^
+    10 │ <!-- two attributes are about as close, so the fix removes the attribute -->
+    11 │ <td aria-cowspan="2"></td>
+  
+  i ARIA-DESCRIBEBY is not a valid ARIA attribute.
+  
+     7 │ <div ArIa-BlOoP="test"></div>
+     8 │ <input type="text" aria-labeledby="name-label" />
+   > 9 │ <input type="text" ARIA-DESCRIBEBY="hint" />
+       │                    ^^^^^^^^^^^^^^^^^^^^^^
+    10 │ <!-- two attributes are about as close, so the fix removes the attribute -->
+    11 │ <td aria-cowspan="2"></td>
+  
+  i Did you mean aria-describedby?
+  
+  i Unsafe fix: Rename the attribute to aria-describedby.
+  
+     7  7 │   <div ArIa-BlOoP="test"></div>
+     8  8 │   <input type="text" aria-labeledby="name-label" />
+     9    │ - <input·type="text"·ARIA-DESCRIBEBY="hint"·/>
+        9 │ + <input·type="text"·aria-describedby="hint"·/>
+    10 10 │   <!-- two attributes are about as close, so the fix removes the attribute -->
+    11 11 │   <td aria-cowspan="2"></td>
+  
+
+```
+
+```
+invalid.html:11:5 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The element contains an invalid ARIA attribute.
+  
+     9 │ <input type="text" ARIA-DESCRIBEBY="hint" />
+    10 │ <!-- two attributes are about as close, so the fix removes the attribute -->
+  > 11 │ <td aria-cowspan="2"></td>
+       │     ^^^^^^^^^^^^^^^^
+    12 │ <input type="text" aria-labelby="name-label" />
+    13 │ <!-- the element already has the closest attribute, so the fix removes the attribute -->
+  
+  i aria-cowspan is not a valid ARIA attribute.
+  
+     9 │ <input type="text" ARIA-DESCRIBEBY="hint" />
+    10 │ <!-- two attributes are about as close, so the fix removes the attribute -->
+  > 11 │ <td aria-cowspan="2"></td>
+       │     ^^^^^^^^^^^^^^^^
+    12 │ <input type="text" aria-labelby="name-label" />
+    13 │ <!-- the element already has the closest attribute, so the fix removes the attribute -->
+  
+  i Unsafe fix: Remove the invalid aria-* attribute.
+                    Check the list of all valid aria-* attributes.
+  
+    11 │ <td·aria-cowspan="2"></td>
+       │     ----------------      
+
+```
+
+```
+invalid.html:12:20 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The element contains an invalid ARIA attribute.
+  
+    10 │ <!-- two attributes are about as close, so the fix removes the attribute -->
+    11 │ <td aria-cowspan="2"></td>
+  > 12 │ <input type="text" aria-labelby="name-label" />
+       │                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+    13 │ <!-- the element already has the closest attribute, so the fix removes the attribute -->
+    14 │ <input type="text" ARIA-LABELLEDBY="name-label" aria-labeledby="name-label" />
+  
+  i aria-labelby is not a valid ARIA attribute.
+  
+    10 │ <!-- two attributes are about as close, so the fix removes the attribute -->
+    11 │ <td aria-cowspan="2"></td>
+  > 12 │ <input type="text" aria-labelby="name-label" />
+       │                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+    13 │ <!-- the element already has the closest attribute, so the fix removes the attribute -->
+    14 │ <input type="text" ARIA-LABELLEDBY="name-label" aria-labeledby="name-label" />
+  
+  i Unsafe fix: Remove the invalid aria-* attribute.
+                    Check the list of all valid aria-* attributes.
+  
+    12 │ <input·type="text"·aria-labelby="name-label"·/>
+       │                    --------------------------  
+
+```
+
+```
+invalid.html:14:49 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The element contains an invalid ARIA attribute.
+  
+    12 │ <input type="text" aria-labelby="name-label" />
+    13 │ <!-- the element already has the closest attribute, so the fix removes the attribute -->
+  > 14 │ <input type="text" ARIA-LABELLEDBY="name-label" aria-labeledby="name-label" />
+       │                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    15 │ 
+  
+  i aria-labeledby is not a valid ARIA attribute.
+  
+    12 │ <input type="text" aria-labelby="name-label" />
+    13 │ <!-- the element already has the closest attribute, so the fix removes the attribute -->
+  > 14 │ <input type="text" ARIA-LABELLEDBY="name-label" aria-labeledby="name-label" />
+       │                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    15 │ 
+  
+  i Unsafe fix: Remove the invalid aria-* attribute.
+                    Check the list of all valid aria-* attributes.
+  
+    14 │ <input·type="text"·ARIA-LABELLEDBY="name-label"·aria-labeledby="name-label"·/>
+       │                                                 ----------------------------  
 
 ```

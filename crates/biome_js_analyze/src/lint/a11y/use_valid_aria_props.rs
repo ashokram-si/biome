@@ -6,8 +6,8 @@ use biome_analyze::{Ast, FixKind, Rule, RuleDiagnostic, RuleSource, declare_lint
 use biome_aria_metadata::AriaAttribute;
 use biome_console::markup;
 use biome_diagnostics::Severity;
-use biome_js_syntax::JsxAttribute;
 use biome_js_syntax::jsx_ext::AnyJsxElement;
+use biome_js_syntax::{JsSyntaxToken, JsxAttribute};
 use biome_rowan::{AstNode, AstNodeList, BatchMutationExt};
 use biome_rule_options::use_valid_aria_props::UseValidAriaPropsOptions;
 
@@ -18,12 +18,24 @@ declare_lint_rule! {
     /// technologies. Browsers ignore misspelled or unknown ARIA attributes, so users may not
     /// receive the element's intended name, state, or other accessibility information.
     ///
+    /// When the name is a small typo of one valid ARIA attribute, the diagnostic suggests this
+    /// attribute and the unsafe fix renames the attribute to it. A typo is small when it needs
+    /// two edits at most, and one edit at most for every three characters after `aria-`, where
+    /// an edit inserts, removes or replaces a character, or swaps two adjacent characters.
+    /// Otherwise, the unsafe fix removes the attribute: for example, when two attributes are
+    /// about as close, when the closest attribute is deprecated, or when the element already
+    /// has it.
+    ///
     /// ## Examples
     ///
     /// ### Invalid
     ///
     /// ```jsx, expect_diagnostic
     /// <input className="" aria-labell="" />
+    /// ```
+    ///
+    /// ```jsx,expect_diagnostic
+    /// <input aria-labeledby="name-label" />
     /// ```
     ///
     /// ```jsx,expect_diagnostic
@@ -54,7 +66,7 @@ declare_lint_rule! {
 
 impl Rule for UseValidAriaProps {
     type Query = Ast<AnyJsxElement>;
-    type State = JsxAttribute;
+    type State = InvalidAriaAttribute;
     type Signals = Box<[Self::State]>;
     type Options = UseValidAriaPropsOptions;
 
@@ -70,13 +82,18 @@ impl Rule for UseValidAriaProps {
                     let attribute = attribute.as_jsx_attribute()?;
                     let attribute_name =
                         attribute.name().ok()?.as_jsx_name()?.value_token().ok()?;
-                    if attribute_name.text_trimmed().starts_with("aria-")
-                        && AriaAttribute::from_str(attribute_name.text_trimmed()).is_err()
-                    {
-                        Some(attribute.clone())
-                    } else {
-                        None
+                    let name = attribute_name.text_trimmed();
+                    if !name.starts_with("aria-") || AriaAttribute::from_str(name).is_ok() {
+                        return None;
                     }
+                    // A rename to an attribute that the element already has would repeat it.
+                    let suggestion = AriaAttribute::closest_to(name)
+                        .filter(|suggestion| node.find_attribute_by_name(suggestion.as_str()).is_none());
+                    Some(InvalidAriaAttribute {
+                        attribute: attribute.clone(),
+                        name: attribute_name,
+                        suggestion,
+                    })
                 })
                 .collect();
             attributes
@@ -86,29 +103,46 @@ impl Rule for UseValidAriaProps {
         .into_boxed_slice()
     }
 
-    fn diagnostic(ctx: &RuleContext<Self>, attribute: &Self::State) -> Option<RuleDiagnostic> {
+    fn diagnostic(ctx: &RuleContext<Self>, state: &Self::State) -> Option<RuleDiagnostic> {
         let node = ctx.query();
-        let attribute_name = attribute.name().ok()?.as_jsx_name()?.value_token().ok()?;
-        Some(RuleDiagnostic::new(
+        let diagnostic = RuleDiagnostic::new(
             rule_category!(),
             node.range(),
             markup! {
                 "The element contains invalid ARIA attribute(s)"
             },
         ).detail(
-            attribute.range(),
+            state.attribute.range(),
             markup! {
-                    <Emphasis>{attribute_name.text_trimmed()}</Emphasis>" is not a valid ARIA attribute."
+                    <Emphasis>{state.name.text_trimmed()}</Emphasis>" is not a valid ARIA attribute."
                 },
         ).note(markup! {
             "Assistive technologies ignore ARIA attributes that do not exist, so the attribute has no effect. It is often a typo."
-        }))
+        });
+        Some(match state.suggestion {
+            Some(suggestion) => diagnostic.note(markup! {
+                "Did you mean "<Emphasis>{suggestion.as_str()}</Emphasis>"?"
+            }),
+            None => diagnostic,
+        })
     }
 
-    fn action(ctx: &RuleContext<Self>, attribute: &Self::State) -> Option<JsRuleAction> {
+    fn action(ctx: &RuleContext<Self>, state: &Self::State) -> Option<JsRuleAction> {
         let mut mutation = ctx.root().begin();
 
-        mutation.remove_node(attribute.clone());
+        if let Some(suggestion) = state.suggestion {
+            let new_name = JsSyntaxToken::new_detached(state.name.kind(), suggestion.as_str(), [], []);
+            mutation.replace_token_transfer_trivia(state.name.clone(), new_name);
+            return Some(JsRuleAction::new(
+                ctx.metadata().action_category(ctx.category(), ctx.group()),
+                ctx.metadata().applicability(),
+                markup! { "Rename the attribute to "<Emphasis>{suggestion.as_str()}</Emphasis>"." }
+                    .to_owned(),
+                mutation,
+            ));
+        }
+
+        mutation.remove_node(state.attribute.clone());
 
         Some(JsRuleAction::new(
             ctx.metadata().action_category(ctx.category(), ctx.group()),
@@ -120,4 +154,13 @@ impl Rule for UseValidAriaProps {
             mutation,
         ))
     }
+}
+
+pub struct InvalidAriaAttribute {
+    /// The attribute whose name is not a valid ARIA attribute.
+    attribute: JsxAttribute,
+    /// The token of the attribute's name.
+    name: JsSyntaxToken,
+    /// The valid ARIA attribute that the name most likely misspells.
+    suggestion: Option<AriaAttribute>,
 }

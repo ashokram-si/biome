@@ -132,6 +132,96 @@ impl AriaValueType {
     }
 }
 
+impl AriaAttribute {
+    /// The most edits that [Self::closest_to] accepts between a name and an attribute.
+    const MAX_SUGGESTION_EDITS: usize = 2;
+
+    /// Returns the ARIA attribute that `name` most likely misspells.
+    ///
+    /// A name that is an attribute with a different ASCII case returns this attribute.
+    /// Otherwise, `name` is compared without ASCII case to every attribute. An edit inserts,
+    /// removes or replaces a character, or swaps two adjacent characters. The attribute with
+    /// the fewest edits is returned when:
+    /// - it is not deprecated;
+    /// - it needs at most one edit for every three characters after `aria-` in `name`, and
+    ///   two edits at most;
+    /// - every other attribute needs at least two edits more, so the choice is clear.
+    ///
+    /// ## Examples
+    ///
+    /// ```
+    /// use biome_aria_metadata::AriaAttribute;
+    ///
+    /// assert_eq!(AriaAttribute::closest_to("aria-labeledby"), Some(AriaAttribute::AriaLabelledby));
+    /// assert_eq!(AriaAttribute::closest_to("aria-Hidden"), Some(AriaAttribute::AriaHidden));
+    ///
+    /// assert_eq!(AriaAttribute::closest_to("aria-lorem"), None);
+    /// // Two edits from `aria-label` and three from `aria-labelledby`: not clear.
+    /// assert_eq!(AriaAttribute::closest_to("aria-labelby"), None);
+    /// ```
+    pub fn closest_to(name: &str) -> Option<Self> {
+        if let Some(&attribute) = Self::ALL
+            .iter()
+            .find(|attribute| attribute.as_str().eq_ignore_ascii_case(name))
+        {
+            return Some(attribute);
+        }
+        let suffix_length = name
+            .get("aria-".len()..)
+            .map_or(0, |suffix| suffix.chars().count());
+        let max_edits = (suffix_length / 3).min(Self::MAX_SUGGESTION_EDITS);
+        // The closest attribute and its edits, and the edits of the next closest one.
+        let mut closest: Option<(Self, usize)> = None;
+        let mut next_closest_edits = usize::MAX;
+        for &attribute in Self::ALL {
+            let edits = edit_distance(name, attribute.as_str());
+            match closest {
+                Some((_, closest_edits)) if edits >= closest_edits => {
+                    next_closest_edits = next_closest_edits.min(edits);
+                }
+                _ => {
+                    if let Some((_, closest_edits)) = closest {
+                        next_closest_edits = next_closest_edits.min(closest_edits);
+                    }
+                    closest = Some((attribute, edits));
+                }
+            }
+        }
+        let (attribute, edits) = closest?;
+        (!attribute.is_deprecated() && edits <= max_edits && next_closest_edits >= edits + 2)
+            .then_some(attribute)
+    }
+}
+
+/// Returns the fewest edits that change `a` into `b`, ignoring ASCII case.
+///
+/// An edit inserts, removes or replaces a character, or swaps two adjacent characters.
+/// A character is not edited again after a swap (the optimal string alignment distance).
+fn edit_distance(a: &str, b: &str) -> usize {
+    let a: Vec<char> = a.chars().map(|c| c.to_ascii_lowercase()).collect();
+    let b: Vec<char> = b.chars().map(|c| c.to_ascii_lowercase()).collect();
+    // `before_previous`, `previous` and `current` are the rows of the distance matrix for
+    // the prefixes of `a` with `i - 2`, `i - 1` and `i` characters.
+    let mut before_previous = vec![0; b.len() + 1];
+    let mut previous: Vec<usize> = (0..=b.len()).collect();
+    let mut current = vec![0; b.len() + 1];
+    for i in 1..=a.len() {
+        current[0] = i;
+        for j in 1..=b.len() {
+            let cost = usize::from(a[i - 1] != b[j - 1]);
+            current[j] = (previous[j] + 1)
+                .min(current[j - 1] + 1)
+                .min(previous[j - 1] + cost);
+            if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
+                current[j] = current[j].min(before_previous[j - 2] + 1);
+            }
+        }
+        std::mem::swap(&mut before_previous, &mut previous);
+        std::mem::swap(&mut previous, &mut current);
+    }
+    previous[b.len()]
+}
+
 /// Is `id` a valid HTML identifier?
 ///
 /// Browsers allows arbitrary sequence of characters for identifiers.
@@ -274,5 +364,99 @@ pub struct HtmlAttributeInstance {
 impl std::fmt::Display for HtmlAttributeInstance {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "{}=\"{}\"", self.attribute, self.value)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{AriaAttribute, edit_distance};
+
+    #[test]
+    fn edit_distance_counts_each_kind_of_edit() {
+        assert_eq!(edit_distance("aria-label", "aria-label"), 0);
+        assert_eq!(edit_distance("aria-labl", "aria-label"), 1);
+        assert_eq!(edit_distance("aria-labell", "aria-label"), 1);
+        assert_eq!(edit_distance("aria-labek", "aria-label"), 1);
+        assert_eq!(edit_distance("aria-lable", "aria-label"), 1);
+        assert_eq!(edit_distance("", "aria"), 4);
+        assert_eq!(edit_distance("ca", "abc"), 3);
+        assert_eq!(edit_distance("ARIA-Labl", "aria-label"), 1);
+    }
+
+    #[test]
+    fn closest_to_returns_every_attribute_for_its_own_name() {
+        for &attribute in AriaAttribute::ALL {
+            assert_eq!(
+                AriaAttribute::closest_to(attribute.as_str()),
+                Some(attribute)
+            );
+            assert_eq!(
+                AriaAttribute::closest_to(&attribute.as_str().to_ascii_uppercase()),
+                Some(attribute)
+            );
+        }
+    }
+
+    #[test]
+    fn closest_to_suggests_an_attribute_two_edits_away_at_most() {
+        assert_eq!(
+            AriaAttribute::closest_to("aria-labeledby"),
+            Some(AriaAttribute::AriaLabelledby)
+        );
+        assert_eq!(
+            AriaAttribute::closest_to("aria-describeby"),
+            Some(AriaAttribute::AriaDescribedby)
+        );
+        assert_eq!(
+            AriaAttribute::closest_to("aria-expand"),
+            Some(AriaAttribute::AriaExpanded)
+        );
+        assert_eq!(
+            AriaAttribute::closest_to("aria-lable"),
+            Some(AriaAttribute::AriaLabel)
+        );
+        assert_eq!(AriaAttribute::closest_to("aria-hid"), None);
+        assert_eq!(AriaAttribute::closest_to("aria-lorem"), None);
+    }
+
+    #[test]
+    fn closest_to_allows_fewer_edits_in_a_short_name() {
+        // One edit for every three characters after `aria-`.
+        assert_eq!(
+            AriaAttribute::closest_to("aria-lable"),
+            Some(AriaAttribute::AriaLabel)
+        );
+        assert_eq!(AriaAttribute::closest_to("aria-size"), None);
+        assert_eq!(AriaAttribute::closest_to("aria-link"), None);
+        assert_eq!(AriaAttribute::closest_to("aria-set"), None);
+        assert_eq!(AriaAttribute::closest_to("aria-"), None);
+    }
+
+    #[test]
+    fn closest_to_does_not_suggest_when_another_attribute_is_one_edit_further() {
+        // Two edits from `aria-label`, three from `aria-labelledby`.
+        assert_eq!(AriaAttribute::closest_to("aria-labelby"), None);
+        assert_eq!(AriaAttribute::closest_to("aria-labeled"), None);
+        // One edit from `aria-label`, three from `aria-level`.
+        assert_eq!(
+            AriaAttribute::closest_to("aria-labell"),
+            Some(AriaAttribute::AriaLabel)
+        );
+    }
+
+    #[test]
+    fn closest_to_does_not_suggest_when_two_attributes_are_as_close() {
+        // One edit from both `aria-colspan` and `aria-rowspan`.
+        assert_eq!(AriaAttribute::closest_to("aria-cowspan"), None);
+    }
+
+    #[test]
+    fn closest_to_does_not_suggest_a_deprecated_attribute() {
+        assert!(AriaAttribute::AriaGrabbed.is_deprecated());
+        assert_eq!(AriaAttribute::closest_to("aria-grabed"), None);
+        assert_eq!(
+            AriaAttribute::closest_to("aria-Grabbed"),
+            Some(AriaAttribute::AriaGrabbed)
+        );
     }
 }

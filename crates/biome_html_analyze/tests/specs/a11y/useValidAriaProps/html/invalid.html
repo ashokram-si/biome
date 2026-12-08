@@ -5,3 +5,10 @@
 <span aria-foo="bar"></span>
 <div ARIA-LOREM="test"></div>
 <div ArIa-BlOoP="test"></div>
+<input type="text" aria-labeledby="name-label" />
+<input type="text" ARIA-DESCRIBEBY="hint" />
+<!-- two attributes are about as close, so the fix removes the attribute -->
+<td aria-cowspan="2"></td>
+<input type="text" aria-labelby="name-label" />
+<!-- the element already has the closest attribute, so the fix removes the attribute -->
+<input type="text" ARIA-LABELLEDBY="name-label" aria-labeledby="name-label" />

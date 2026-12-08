@@ -11,6 +11,7 @@ expression: invalid.astro
 <span aria-foo="bar"></span>
 <div ARIA-LOREM="test"></div>
 <div ArIa-BlOoP="test"></div>
+<input type="text" aria-labeledby="name-label" />
 
 ```
 
@@ -34,11 +35,16 @@ invalid.astro:2:20 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━�
     3 │ <div aria-lorem="foobar"></div>
     4 │ <div aria-bloop="blop"></div>
   
-  i Unsafe fix: Remove the invalid aria-* attribute.
-                    Check the list of all valid aria-* attributes.
+  i Did you mean aria-label?
   
-    2 │ <input·type="text"·aria-labell=""·/>
-      │                    ---------------  
+  i Unsafe fix: Rename the attribute to aria-label.
+  
+    1 1 │   <!-- should generate diagnostics -->
+    2   │ - <input·type="text"·aria-labell=""·/>
+      2 │ + <input·type="text"·aria-label=""·/>
+    3 3 │   <div aria-lorem="foobar"></div>
+    4 4 │   <div aria-bloop="blop"></div>
+  
 
 ```
 
@@ -139,7 +145,7 @@ invalid.astro:6:6 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━
   > 6 │ <div ARIA-LOREM="test"></div>
       │      ^^^^^^^^^^^^^^^^^
     7 │ <div ArIa-BlOoP="test"></div>
-    8 │ 
+    8 │ <input type="text" aria-labeledby="name-label" />
   
   i ARIA-LOREM is not a valid ARIA attribute.
   
@@ -148,7 +154,7 @@ invalid.astro:6:6 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━
   > 6 │ <div ARIA-LOREM="test"></div>
       │      ^^^^^^^^^^^^^^^^^
     7 │ <div ArIa-BlOoP="test"></div>
-    8 │ 
+    8 │ <input type="text" aria-labeledby="name-label" />
   
   i Unsafe fix: Remove the invalid aria-* attribute.
                     Check the list of all valid aria-* attributes.
@@ -167,7 +173,8 @@ invalid.astro:7:6 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━
     6 │ <div ARIA-LOREM="test"></div>
   > 7 │ <div ArIa-BlOoP="test"></div>
       │      ^^^^^^^^^^^^^^^^^
-    8 │ 
+    8 │ <input type="text" aria-labeledby="name-label" />
+    9 │ 
   
   i ArIa-BlOoP is not a valid ARIA attribute.
   
@@ -175,12 +182,45 @@ invalid.astro:7:6 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━
     6 │ <div ARIA-LOREM="test"></div>
   > 7 │ <div ArIa-BlOoP="test"></div>
       │      ^^^^^^^^^^^^^^^^^
-    8 │ 
+    8 │ <input type="text" aria-labeledby="name-label" />
+    9 │ 
   
   i Unsafe fix: Remove the invalid aria-* attribute.
                     Check the list of all valid aria-* attributes.
   
     7 │ <div·ArIa-BlOoP="test"></div>
       │      -----------------       
+
+```
+
+```
+invalid.astro:8:20 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The element contains an invalid ARIA attribute.
+  
+    6 │ <div ARIA-LOREM="test"></div>
+    7 │ <div ArIa-BlOoP="test"></div>
+  > 8 │ <input type="text" aria-labeledby="name-label" />
+      │                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    9 │ 
+  
+  i aria-labeledby is not a valid ARIA attribute.
+  
+    6 │ <div ARIA-LOREM="test"></div>
+    7 │ <div ArIa-BlOoP="test"></div>
+  > 8 │ <input type="text" aria-labeledby="name-label" />
+      │                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    9 │ 
+  
+  i Did you mean aria-labelledby?
+  
+  i Unsafe fix: Rename the attribute to aria-labelledby.
+  
+    6 6 │   <div ARIA-LOREM="test"></div>
+    7 7 │   <div ArIa-BlOoP="test"></div>
+    8   │ - <input·type="text"·aria-labeledby="name-label"·/>
+      8 │ + <input·type="text"·aria-labelledby="name-label"·/>
+    9 9 │   
+  
 
 ```

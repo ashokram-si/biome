@@ -5,3 +5,4 @@
 <span aria-foo="bar"></span>
 <div ARIA-LOREM="test"></div>
 <div ArIa-BlOoP="test"></div>
+<input type="text" aria-labeledby="name-label" />

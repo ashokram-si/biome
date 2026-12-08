@@ -8,6 +8,10 @@ expression: invalid.vue
 <template>
 <div :aria-labell="value"></div>
 <div v-bind:aria-lorem="value"></div>
+<input :aria-labeledby="labelId" />
+<input v-bind:aria-describeby="hintId" />
+<!-- the element already has the closest attribute, so the fix removes the attribute -->
+<input aria-labelledby="name-label" :aria-labeledby="labelId" />
 </template>
 
 ```
@@ -23,7 +27,7 @@ invalid.vue:3:6 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━�
   > 3 │ <div :aria-labell="value"></div>
       │      ^^^^^^^^^^^^^^^^^^^^
     4 │ <div v-bind:aria-lorem="value"></div>
-    5 │ </template>
+    5 │ <input :aria-labeledby="labelId" />
   
   i aria-labell is not a valid ARIA attribute.
   
@@ -32,13 +36,19 @@ invalid.vue:3:6 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━�
   > 3 │ <div :aria-labell="value"></div>
       │      ^^^^^^^^^^^^^^^^^^^^
     4 │ <div v-bind:aria-lorem="value"></div>
-    5 │ </template>
+    5 │ <input :aria-labeledby="labelId" />
   
-  i Unsafe fix: Remove the invalid aria-* attribute.
-                    Check the list of all valid aria-* attributes.
+  i Did you mean aria-label?
   
-    3 │ <div·:aria-labell="value"></div>
-      │      --------------------       
+  i Unsafe fix: Rename the attribute to aria-label.
+  
+     1  1 │   <!-- should generate diagnostics -->
+     2  2 │   <template>
+     3    │ - <div·:aria-labell="value"></div>
+        3 │ + <div·:aria-label="value"></div>
+     4  4 │   <div v-bind:aria-lorem="value"></div>
+     5  5 │   <input :aria-labeledby="labelId" />
+  
 
 ```
 
@@ -51,8 +61,8 @@ invalid.vue:4:6 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━�
     3 │ <div :aria-labell="value"></div>
   > 4 │ <div v-bind:aria-lorem="value"></div>
       │      ^^^^^^^^^^^^^^^^^^^^^^^^^
-    5 │ </template>
-    6 │ 
+    5 │ <input :aria-labeledby="labelId" />
+    6 │ <input v-bind:aria-describeby="hintId" />
   
   i aria-lorem is not a valid ARIA attribute.
   
@@ -60,13 +70,112 @@ invalid.vue:4:6 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━�
     3 │ <div :aria-labell="value"></div>
   > 4 │ <div v-bind:aria-lorem="value"></div>
       │      ^^^^^^^^^^^^^^^^^^^^^^^^^
-    5 │ </template>
-    6 │ 
+    5 │ <input :aria-labeledby="labelId" />
+    6 │ <input v-bind:aria-describeby="hintId" />
   
   i Unsafe fix: Remove the invalid aria-* attribute.
                     Check the list of all valid aria-* attributes.
   
     4 │ <div·v-bind:aria-lorem="value"></div>
       │      -------------------------       
+
+```
+
+```
+invalid.vue:5:8 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The element contains an invalid ARIA attribute.
+  
+    3 │ <div :aria-labell="value"></div>
+    4 │ <div v-bind:aria-lorem="value"></div>
+  > 5 │ <input :aria-labeledby="labelId" />
+      │        ^^^^^^^^^^^^^^^^^^^^^^^^^
+    6 │ <input v-bind:aria-describeby="hintId" />
+    7 │ <!-- the element already has the closest attribute, so the fix removes the attribute -->
+  
+  i aria-labeledby is not a valid ARIA attribute.
+  
+    3 │ <div :aria-labell="value"></div>
+    4 │ <div v-bind:aria-lorem="value"></div>
+  > 5 │ <input :aria-labeledby="labelId" />
+      │        ^^^^^^^^^^^^^^^^^^^^^^^^^
+    6 │ <input v-bind:aria-describeby="hintId" />
+    7 │ <!-- the element already has the closest attribute, so the fix removes the attribute -->
+  
+  i Did you mean aria-labelledby?
+  
+  i Unsafe fix: Rename the attribute to aria-labelledby.
+  
+     3  3 │   <div :aria-labell="value"></div>
+     4  4 │   <div v-bind:aria-lorem="value"></div>
+     5    │ - <input·:aria-labeledby="labelId"·/>
+        5 │ + <input·:aria-labelledby="labelId"·/>
+     6  6 │   <input v-bind:aria-describeby="hintId" />
+     7  7 │   <!-- the element already has the closest attribute, so the fix removes the attribute -->
+  
+
+```
+
+```
+invalid.vue:6:8 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The element contains an invalid ARIA attribute.
+  
+    4 │ <div v-bind:aria-lorem="value"></div>
+    5 │ <input :aria-labeledby="labelId" />
+  > 6 │ <input v-bind:aria-describeby="hintId" />
+      │        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    7 │ <!-- the element already has the closest attribute, so the fix removes the attribute -->
+    8 │ <input aria-labelledby="name-label" :aria-labeledby="labelId" />
+  
+  i aria-describeby is not a valid ARIA attribute.
+  
+    4 │ <div v-bind:aria-lorem="value"></div>
+    5 │ <input :aria-labeledby="labelId" />
+  > 6 │ <input v-bind:aria-describeby="hintId" />
+      │        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    7 │ <!-- the element already has the closest attribute, so the fix removes the attribute -->
+    8 │ <input aria-labelledby="name-label" :aria-labeledby="labelId" />
+  
+  i Did you mean aria-describedby?
+  
+  i Unsafe fix: Rename the attribute to aria-describedby.
+  
+     4  4 │   <div v-bind:aria-lorem="value"></div>
+     5  5 │   <input :aria-labeledby="labelId" />
+     6    │ - <input·v-bind:aria-describeby="hintId"·/>
+        6 │ + <input·v-bind:aria-describedby="hintId"·/>
+     7  7 │   <!-- the element already has the closest attribute, so the fix removes the attribute -->
+     8  8 │   <input aria-labelledby="name-label" :aria-labeledby="labelId" />
+  
+
+```
+
+```
+invalid.vue:8:37 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The element contains an invalid ARIA attribute.
+  
+     6 │ <input v-bind:aria-describeby="hintId" />
+     7 │ <!-- the element already has the closest attribute, so the fix removes the attribute -->
+   > 8 │ <input aria-labelledby="name-label" :aria-labeledby="labelId" />
+       │                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+     9 │ </template>
+    10 │ 
+  
+  i aria-labeledby is not a valid ARIA attribute.
+  
+     6 │ <input v-bind:aria-describeby="hintId" />
+     7 │ <!-- the element already has the closest attribute, so the fix removes the attribute -->
+   > 8 │ <input aria-labelledby="name-label" :aria-labeledby="labelId" />
+       │                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+     9 │ </template>
+    10 │ 
+  
+  i Unsafe fix: Remove the invalid aria-* attribute.
+                    Check the list of all valid aria-* attributes.
+  
+    8 │ <input·aria-labelledby="name-label"·:aria-labeledby="labelId"·/>
+      │                                     --------------------------  
 
 ```

@@ -10,6 +10,13 @@ var a = <div aria-="foobar" />;
 var a = <div aria-labeledby="foobar" />;
 var a = <div aria-skldjfaria-foo1="foobar" />;
 var a = <div aria-skldjfaria-foo1="foobar" aria-skldjfaria-foo222="foobar" />;
+var a = <input aria-describeby="hint" />;
+var a = <div aria-Hidden="true" />;
+/* two attributes are about as close, so the fix removes the attribute */
+var a = <td aria-cowspan="2" />;
+var a = <input aria-labelby="name-label" />;
+/* the element already has the closest attribute, so the fix removes the attribute */
+var a = <input aria-labelledby="name-label" aria-labeledby="name-label" />;
 
 ```
 
@@ -35,11 +42,16 @@ invalid.jsx:2:9 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━�
   
   i Assistive technologies ignore ARIA attributes that do not exist, so the attribute has no effect. It is often a typo.
   
-  i Unsafe fix: Remove the invalid aria-* attribute.
-                    Check the list of all valid aria-* attributes.
+  i Did you mean aria-label?
   
-    2 │ var·a·=·<input·className=""·aria-labell=""·/>;
-      │                             ---------------   
+  i Unsafe fix: Rename the attribute to aria-label.
+  
+     1  1 │   /* should generate diagnostics */
+     2    │ - var·a·=·<input·className=""·aria-labell=""·/>;
+        2 │ + var·a·=·<input·className=""·aria-label=""·/>;
+     3  3 │   var a = <div aria-="foobar" />;
+     4  4 │   var a = <div aria-labeledby="foobar" />;
+  
 
 ```
 
@@ -97,11 +109,17 @@ invalid.jsx:4:9 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━�
   
   i Assistive technologies ignore ARIA attributes that do not exist, so the attribute has no effect. It is often a typo.
   
-  i Unsafe fix: Remove the invalid aria-* attribute.
-                    Check the list of all valid aria-* attributes.
+  i Did you mean aria-labelledby?
   
-    4 │ var·a·=·<div·aria-labeledby="foobar"·/>;
-      │              ------------------------   
+  i Unsafe fix: Rename the attribute to aria-labelledby.
+  
+     2  2 │   var a = <input className="" aria-labell="" />;
+     3  3 │   var a = <div aria-="foobar" />;
+     4    │ - var·a·=·<div·aria-labeledby="foobar"·/>;
+        4 │ + var·a·=·<div·aria-labelledby="foobar"·/>;
+     5  5 │   var a = <div aria-skldjfaria-foo1="foobar" />;
+     6  6 │   var a = <div aria-skldjfaria-foo1="foobar" aria-skldjfaria-foo222="foobar" />;
+  
 
 ```
 
@@ -115,7 +133,7 @@ invalid.jsx:5:9 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━�
   > 5 │ var a = <div aria-skldjfaria-foo1="foobar" />;
       │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     6 │ var a = <div aria-skldjfaria-foo1="foobar" aria-skldjfaria-foo222="foobar" />;
-    7 │ 
+    7 │ var a = <input aria-describeby="hint" />;
   
   i aria-skldjfaria-foo1 is not a valid ARIA attribute.
   
@@ -124,7 +142,7 @@ invalid.jsx:5:9 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━�
   > 5 │ var a = <div aria-skldjfaria-foo1="foobar" />;
       │              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
     6 │ var a = <div aria-skldjfaria-foo1="foobar" aria-skldjfaria-foo222="foobar" />;
-    7 │ 
+    7 │ var a = <input aria-describeby="hint" />;
   
   i Assistive technologies ignore ARIA attributes that do not exist, so the attribute has no effect. It is often a typo.
   
@@ -145,7 +163,8 @@ invalid.jsx:6:9 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━�
     5 │ var a = <div aria-skldjfaria-foo1="foobar" />;
   > 6 │ var a = <div aria-skldjfaria-foo1="foobar" aria-skldjfaria-foo222="foobar" />;
       │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    7 │ 
+    7 │ var a = <input aria-describeby="hint" />;
+    8 │ var a = <div aria-Hidden="true" />;
   
   i aria-skldjfaria-foo222 is not a valid ARIA attribute.
   
@@ -153,7 +172,8 @@ invalid.jsx:6:9 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━�
     5 │ var a = <div aria-skldjfaria-foo1="foobar" />;
   > 6 │ var a = <div aria-skldjfaria-foo1="foobar" aria-skldjfaria-foo222="foobar" />;
       │                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    7 │ 
+    7 │ var a = <input aria-describeby="hint" />;
+    8 │ var a = <div aria-Hidden="true" />;
   
   i Assistive technologies ignore ARIA attributes that do not exist, so the attribute has no effect. It is often a typo.
   
@@ -174,7 +194,8 @@ invalid.jsx:6:9 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━�
     5 │ var a = <div aria-skldjfaria-foo1="foobar" />;
   > 6 │ var a = <div aria-skldjfaria-foo1="foobar" aria-skldjfaria-foo222="foobar" />;
       │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    7 │ 
+    7 │ var a = <input aria-describeby="hint" />;
+    8 │ var a = <div aria-Hidden="true" />;
   
   i aria-skldjfaria-foo1 is not a valid ARIA attribute.
   
@@ -182,7 +203,8 @@ invalid.jsx:6:9 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━�
     5 │ var a = <div aria-skldjfaria-foo1="foobar" />;
   > 6 │ var a = <div aria-skldjfaria-foo1="foobar" aria-skldjfaria-foo222="foobar" />;
       │              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-    7 │ 
+    7 │ var a = <input aria-describeby="hint" />;
+    8 │ var a = <div aria-Hidden="true" />;
   
   i Assistive technologies ignore ARIA attributes that do not exist, so the attribute has no effect. It is often a typo.
   
@@ -191,5 +213,170 @@ invalid.jsx:6:9 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━�
   
     6 │ var·a·=·<div·aria-skldjfaria-foo1="foobar"·aria-skldjfaria-foo222="foobar"·/>;
       │              ------------------------------                                   
+
+```
+
+```
+invalid.jsx:7:9 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The element contains invalid ARIA attribute(s)
+  
+    5 │ var a = <div aria-skldjfaria-foo1="foobar" />;
+    6 │ var a = <div aria-skldjfaria-foo1="foobar" aria-skldjfaria-foo222="foobar" />;
+  > 7 │ var a = <input aria-describeby="hint" />;
+      │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    8 │ var a = <div aria-Hidden="true" />;
+    9 │ /* two attributes are about as close, so the fix removes the attribute */
+  
+  i aria-describeby is not a valid ARIA attribute.
+  
+    5 │ var a = <div aria-skldjfaria-foo1="foobar" />;
+    6 │ var a = <div aria-skldjfaria-foo1="foobar" aria-skldjfaria-foo222="foobar" />;
+  > 7 │ var a = <input aria-describeby="hint" />;
+      │                ^^^^^^^^^^^^^^^^^^^^^^
+    8 │ var a = <div aria-Hidden="true" />;
+    9 │ /* two attributes are about as close, so the fix removes the attribute */
+  
+  i Assistive technologies ignore ARIA attributes that do not exist, so the attribute has no effect. It is often a typo.
+  
+  i Did you mean aria-describedby?
+  
+  i Unsafe fix: Rename the attribute to aria-describedby.
+  
+     5  5 │   var a = <div aria-skldjfaria-foo1="foobar" />;
+     6  6 │   var a = <div aria-skldjfaria-foo1="foobar" aria-skldjfaria-foo222="foobar" />;
+     7    │ - var·a·=·<input·aria-describeby="hint"·/>;
+        7 │ + var·a·=·<input·aria-describedby="hint"·/>;
+     8  8 │   var a = <div aria-Hidden="true" />;
+     9  9 │   /* two attributes are about as close, so the fix removes the attribute */
+  
+
+```
+
+```
+invalid.jsx:8:9 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The element contains invalid ARIA attribute(s)
+  
+     6 │ var a = <div aria-skldjfaria-foo1="foobar" aria-skldjfaria-foo222="foobar" />;
+     7 │ var a = <input aria-describeby="hint" />;
+   > 8 │ var a = <div aria-Hidden="true" />;
+       │         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+     9 │ /* two attributes are about as close, so the fix removes the attribute */
+    10 │ var a = <td aria-cowspan="2" />;
+  
+  i aria-Hidden is not a valid ARIA attribute.
+  
+     6 │ var a = <div aria-skldjfaria-foo1="foobar" aria-skldjfaria-foo222="foobar" />;
+     7 │ var a = <input aria-describeby="hint" />;
+   > 8 │ var a = <div aria-Hidden="true" />;
+       │              ^^^^^^^^^^^^^^^^^^
+     9 │ /* two attributes are about as close, so the fix removes the attribute */
+    10 │ var a = <td aria-cowspan="2" />;
+  
+  i Assistive technologies ignore ARIA attributes that do not exist, so the attribute has no effect. It is often a typo.
+  
+  i Did you mean aria-hidden?
+  
+  i Unsafe fix: Rename the attribute to aria-hidden.
+  
+     6  6 │   var a = <div aria-skldjfaria-foo1="foobar" aria-skldjfaria-foo222="foobar" />;
+     7  7 │   var a = <input aria-describeby="hint" />;
+     8    │ - var·a·=·<div·aria-Hidden="true"·/>;
+        8 │ + var·a·=·<div·aria-hidden="true"·/>;
+     9  9 │   /* two attributes are about as close, so the fix removes the attribute */
+    10 10 │   var a = <td aria-cowspan="2" />;
+  
+
+```
+
+```
+invalid.jsx:10:9 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The element contains invalid ARIA attribute(s)
+  
+     8 │ var a = <div aria-Hidden="true" />;
+     9 │ /* two attributes are about as close, so the fix removes the attribute */
+  > 10 │ var a = <td aria-cowspan="2" />;
+       │         ^^^^^^^^^^^^^^^^^^^^^^^
+    11 │ var a = <input aria-labelby="name-label" />;
+    12 │ /* the element already has the closest attribute, so the fix removes the attribute */
+  
+  i aria-cowspan is not a valid ARIA attribute.
+  
+     8 │ var a = <div aria-Hidden="true" />;
+     9 │ /* two attributes are about as close, so the fix removes the attribute */
+  > 10 │ var a = <td aria-cowspan="2" />;
+       │             ^^^^^^^^^^^^^^^^
+    11 │ var a = <input aria-labelby="name-label" />;
+    12 │ /* the element already has the closest attribute, so the fix removes the attribute */
+  
+  i Assistive technologies ignore ARIA attributes that do not exist, so the attribute has no effect. It is often a typo.
+  
+  i Unsafe fix: Remove the invalid aria-* attribute.
+                    Check the list of all valid aria-* attributes.
+  
+    10 │ var·a·=·<td·aria-cowspan="2"·/>;
+       │             -----------------   
+
+```
+
+```
+invalid.jsx:11:9 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The element contains invalid ARIA attribute(s)
+  
+     9 │ /* two attributes are about as close, so the fix removes the attribute */
+    10 │ var a = <td aria-cowspan="2" />;
+  > 11 │ var a = <input aria-labelby="name-label" />;
+       │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    12 │ /* the element already has the closest attribute, so the fix removes the attribute */
+    13 │ var a = <input aria-labelledby="name-label" aria-labeledby="name-label" />;
+  
+  i aria-labelby is not a valid ARIA attribute.
+  
+     9 │ /* two attributes are about as close, so the fix removes the attribute */
+    10 │ var a = <td aria-cowspan="2" />;
+  > 11 │ var a = <input aria-labelby="name-label" />;
+       │                ^^^^^^^^^^^^^^^^^^^^^^^^^
+    12 │ /* the element already has the closest attribute, so the fix removes the attribute */
+    13 │ var a = <input aria-labelledby="name-label" aria-labeledby="name-label" />;
+  
+  i Assistive technologies ignore ARIA attributes that do not exist, so the attribute has no effect. It is often a typo.
+  
+  i Unsafe fix: Remove the invalid aria-* attribute.
+                    Check the list of all valid aria-* attributes.
+  
+    11 │ var·a·=·<input·aria-labelby="name-label"·/>;
+       │                --------------------------   
+
+```
+
+```
+invalid.jsx:13:9 lint/a11y/useValidAriaProps  FIXABLE  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  × The element contains invalid ARIA attribute(s)
+  
+    11 │ var a = <input aria-labelby="name-label" />;
+    12 │ /* the element already has the closest attribute, so the fix removes the attribute */
+  > 13 │ var a = <input aria-labelledby="name-label" aria-labeledby="name-label" />;
+       │         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    14 │ 
+  
+  i aria-labeledby is not a valid ARIA attribute.
+  
+    11 │ var a = <input aria-labelby="name-label" />;
+    12 │ /* the element already has the closest attribute, so the fix removes the attribute */
+  > 13 │ var a = <input aria-labelledby="name-label" aria-labeledby="name-label" />;
+       │                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    14 │ 
+  
+  i Assistive technologies ignore ARIA attributes that do not exist, so the attribute has no effect. It is often a typo.
+  
+  i Unsafe fix: Remove the invalid aria-* attribute.
+                    Check the list of all valid aria-* attributes.
+  
+    13 │ var·a·=·<input·aria-labelledby="name-label"·aria-labeledby="name-label"·/>;
+       │                                             ----------------------------   
 
 ```
